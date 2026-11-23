@@ -52,7 +52,7 @@ jobs:
           path: ./dist/
   publish:
     if: (github.event_name == 'release') && (github.event.action == 'released')
-    needs: [build,sdist]
+    needs: [build, sdist]
     runs-on: ubuntu-latest
     permissions:
       id-token: write
