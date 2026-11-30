@@ -54,10 +54,10 @@ def test_make_psf(args, kwargs, position):
     else:
         im = (p * vega_sed.withFlux(1, bandpass)).drawImage(bandpass).array
     totsum = np.sum(im)
-    assert totsum < 1
+    assert totsum < 1.1
     assert totsum > 0.9
-    # assert that image catches no more than 100% and no less than 90%
-    # of flux?
+    # assert that the image catches roughly all of the flux.  The ePSFs are
+    # normalized within a finite radius, so this can slightly exceed 1.
     assert np.min(im) > np.max(im) * (-1e-3)
     # ideally nothing negative
 
@@ -376,3 +376,11 @@ def test_pixel_convolved_psf_carries_distortion():
     np.testing.assert_allclose(scales[0], scales[1], rtol=1e-10)
     np.testing.assert_allclose(scales[0],
                                parameters.pixel_scale / OVERSAMPLE, rtol=1e-10)
+
+
+@pytest.mark.parametrize('pixel_convolved', [True, False])
+def test_psf_stamp_wcs_without_image_wcs(pixel_convolved):
+    """Without an image WCS, stamps are North up at the nominal pixel scale."""
+    matrix = stamp_wcs(None, None, pixel_convolved).getMatrix()
+    np.testing.assert_allclose(
+        matrix, np.eye(2) * parameters.pixel_scale / OVERSAMPLE, rtol=1e-12)

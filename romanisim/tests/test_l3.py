@@ -129,6 +129,13 @@ def test_inject_sources_into_mosaic():
     assert (np.sum(short.data != l3_mos_orig.data)
             < np.sum(l3_mos.data != l3_mos_orig.data) / 10)
 
+    # The ePSF, which romancal uses, must also work and conserve flux; there
+    # is no detector WCS available to orient it.
+    epsf = l3.inject_sources_into_l3(
+        l3_mos_orig, sc_table, seed=rng_seed, psftype='epsf')
+    epsf_flux = np.sum(epsf.data - l3_mos_orig.data)
+    assert np.isclose(epsf_flux, total_theo_flux, rtol=5e-02)
+
     # Create log entry and artifacts
     log.info('DMS232 successfully injected sources into a mosaic at points (50,50), (50,150), (150,50), (150,150).')
 
