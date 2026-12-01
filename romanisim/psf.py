@@ -1031,11 +1031,19 @@ def psf_stamp_wcs(wcs=None, pix=None, samplescale=None, oversample=None):
     Its axes are the detector axes, so the local Jacobian maps them to the
     sky directly and the PSF WCS needs the local plate scale and shear.
 
+    If there is no image WCS, we use a North-up grid of square samples.  For
+    ``oversample`` this is only approximate, since the local Jacobian is
+    unknown: the samples are placed at the nominal ``pixel_scale``, which is
+    1-4% larger than the true plate scale depending on the detector, the
+    shear of 1-3% is ignored, and the orientation is arbitrary.  The flux is
+    unaffected, but the PSF is too broad by the error in the plate scale.
+
     Parameters
     ----------
     wcs : callable or None
         WCS of the image the PSF will be rendered into.  If None, a default
-        North-up WCS is used and ``samplescale`` is required.
+        North-up WCS is used, with the nominal ``pixel_scale`` if
+        ``oversample`` is given.
     pix : tuple (float, float)
         Pixel location of the PSF on the focal plane.
     samplescale : float or None
@@ -1052,8 +1060,9 @@ def psf_stamp_wcs(wcs=None, pix=None, samplescale=None, oversample=None):
 
     if wcs is None:
         if oversample is not None:
-            raise ValueError('a native-pixel stamp needs a wcs to get the '
-                             'local Jacobian from')
+            log.warning('wcs is None; using the nominal pixel scale for a '
+                        'native-pixel PSF stamp and ignoring distortion.')
+            samplescale = pixel_scale / oversample
         # just use a default North = up WCS
         return galsim.JacobianWCS(*(np.array([1, 0, 0, 1]) * samplescale))
 
