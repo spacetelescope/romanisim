@@ -625,8 +625,9 @@ def read_one_healpix(filename,
         Table for use with table_to_catalog to generate catalog for simulation.
     """
 
-    # Open healpix file
-    cat_table = table.Table.read(filename)
+    # Open healpix file.  Replace masked values with NaN for floats
+    # in order to get rid of masked columns which cause problems sorting.
+    cat_table = table.Table.read(filename).filled()
     cat_table['source_id'] = source_id_column(
         cat_table, healpix_index=healpix_index)
 
