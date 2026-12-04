@@ -257,6 +257,11 @@ def l3_psf(bandpass, scale=0, chromatic=False, **kw):
     A pixel-convolved ePSF already includes the pixel response function
     and can be rendered directly using GalSim's no_pixel mode.
 
+    A mosaic may combine many detectors and roll angles, so there is no single
+    detector WCS to give the PSF.  We pass none, so the PSF has the nominal
+    native pixel scale, no shear, and an arbitrary orientation; see
+    `romanisim.psf.psf_stamp_wcs`.
+
     Extra arguments are passed to romanisim.psf.make_psf.
 
     Parameters
